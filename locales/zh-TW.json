@@ -1023,5 +1023,11 @@
         "customMoodPrompt": "情緒追蹤提示詞",
         "customRpgPrompt": "RPG 提示詞",
         "cardProfileMode": "切卡處理方式"
+    },
+    "modelSelect": {
+        "placeholder": "搜尋模型…",
+        "noMatch": "沒有符合的模型",
+        "notFetched": "請先拉取模型列表，或直接輸入模型名稱",
+        "useCustom": "使用「{{name}}」"
     }
 }

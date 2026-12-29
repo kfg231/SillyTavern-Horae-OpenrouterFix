@@ -1466,5 +1466,11 @@
         "customMoodPrompt": "Промпт настроения",
         "customRpgPrompt": "Промпт RPG",
         "cardProfileMode": "При смене карточки"
+    },
+    "modelSelect": {
+        "placeholder": "Поиск моделей…",
+        "noMatch": "Нет подходящих моделей",
+        "notFetched": "Сначала получите список моделей или введите название",
+        "useCustom": "Использовать «{{name}}»"
     }
 }

@@ -1470,5 +1470,11 @@
         "customMoodPrompt": "Mood prompt",
         "customRpgPrompt": "RPG prompt",
         "cardProfileMode": "Card-switch behavior"
+    },
+    "modelSelect": {
+        "placeholder": "Search models…",
+        "noMatch": "No matching models",
+        "notFetched": "Fetch the model list first, or type a model name",
+        "useCustom": "Use “{{name}}”"
     }
 }

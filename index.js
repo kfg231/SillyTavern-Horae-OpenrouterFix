@@ -12,6 +12,7 @@ import { slideToggle } from '/lib.js';
 
 import { horaeManager, createEmptyMeta, getItemBaseName } from './core/horaeManager.js';
 import { vectorManager } from './core/vectorManager.js';
+import { enhanceModelSelect } from './utils/modelCombobox.js';
 import { calculateRelativeTime, calculateDetailedRelativeTime, formatRelativeTime, generateTimeReference, getCurrentSystemTime, formatStoryDate, formatFullDateTime, parseStoryDate } from './utils/timeUtils.js';
 import { t, tForLang, initI18n, getLanguage, isZhLocale, setLanguage, detectEffectiveAiLangIsZh, detectEffectiveAiLang } from './core/i18n.js';
 import { initPromptDefaults, ensurePromptDefaults, ensurePresetPrompts, getPromptDefaultSync, getPresetPromptsSync, BUILTIN_PRESET_IDS } from './core/promptDefaults.js';
@@ -14736,6 +14737,10 @@ function initSettingsEvents() {
         saveSettings();
     });
 
+    for (const id of ['horae-setting-aux-api-model', 'horae-setting-vector-api-model', 'horae-setting-vector-rerank-model']) {
+        enhanceModelSelect(document.getElementById(id), t);
+    }
+
     $('#horae-btn-fetch-embed-models').on('click', fetchEmbeddingModels);
     $('#horae-btn-fetch-rerank-models').on('click', fetchRerankModels);
     $('#horae-btn-test-vector-api').on('click', testVectorApiConnection);
@@ -17111,8 +17116,19 @@ function _buildEmbeddingRequest(rawUrl, apiKey, model, texts) {
     };
 }
 
-/** 通用：从端点拉取模型列表 */
-async function _fetchModelList(rawUrl, apiKey) {
+function _isOpenRouterUrl(url) {
+    try {
+        return /(^|\.)openrouter\.ai$/i.test(new URL(url).hostname);
+    } catch (_) {
+        return false;
+    }
+}
+
+/**
+ * 通用：从端点拉取模型列表
+ * @param {'embeddings'|'rerank'} modality OpenRouter 的 /models 默认只返回文本模型，需按输出类型筛选
+ */
+async function _fetchModelList(rawUrl, apiKey, modality) {
     if (!rawUrl || !apiKey) throw new Error('请先填写 API 地址和密钥');
     const isGemini = _isGeminiEmbeddingEndpoint(rawUrl);
     if (isGemini) {
@@ -17142,7 +17158,7 @@ async function _fetchModelList(rawUrl, apiKey) {
 
     let base = rawUrl.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '').replace(/\/embeddings$/i, '');
     if (!base.endsWith('/v1')) base = base.replace(/\/+$/, '') + '/v1';
-    const testUrl = `${base}/models`;
+    const testUrl = `${base}/models${_isOpenRouterUrl(base) ? `?output_modalities=${modality}` : ''}`;
     const resp = await fetch(testUrl, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${apiKey.trim()}` },
@@ -17156,6 +17172,20 @@ async function _fetchModelList(rawUrl, apiKey) {
     return (data.data || data || []).map(m => m.id || m.name).filter(Boolean);
 }
 
+/** 用模型列表填充 <select>，保留当前已保存的选择 */
+function _populateModelSelect(sel, models, prev) {
+    sel.innerHTML = '';
+    for (const m of models.sort()) {
+        sel.appendChild(new Option(m, m, false, m === prev));
+    }
+    if (!prev) {
+        // 尚未选择时保留空选项，否则浏览器会自动显示第一项，看似已选却从未写入设置
+        sel.prepend(new Option('', '', false, true));
+    } else if (!models.includes(prev)) {
+        sel.prepend(new Option(t('toast.modelManual', { name: prev }), prev, false, true));
+    }
+}
+
 /** 拉取 Embedding 模型列表并填充 <select> */
 async function fetchEmbeddingModels() {
     const btn = document.getElementById('horae-btn-fetch-embed-models');
@@ -17164,21 +17194,9 @@ async function fetchEmbeddingModels() {
     try {
         const url = ($('#horae-setting-vector-api-url').val() || settings.vectorApiUrl || '').trim();
         const key = ($('#horae-setting-vector-api-key').val() || settings.vectorApiKey || '').trim();
-        const models = await _fetchModelList(url, key);
+        const models = await _fetchModelList(url, key, 'embeddings');
         if (!models.length) { showToast(t('toast.noModelsFetched'), 'warning'); return; }
-        const prev = settings.vectorApiModel || '';
-        sel.innerHTML = '';
-        for (const m of models.sort()) {
-            const opt = document.createElement('option');
-            opt.value = m; opt.textContent = m;
-            if (m === prev) opt.selected = true;
-            sel.appendChild(opt);
-        }
-        if (prev && !models.includes(prev)) {
-            const opt = document.createElement('option');
-            opt.value = prev; opt.textContent = t('toast.modelManual', { name: prev });
-            opt.selected = true; sel.prepend(opt);
-        }
+        _populateModelSelect(sel, models, settings.vectorApiModel || '');
         showToast(t('toast.fetchedModels', { n: models.length }), 'success');
     } catch (err) {
         showToast(t('toast.fetchModelsFailed', { error: err.message || err }), 'error');
@@ -17268,21 +17286,9 @@ async function fetchRerankModels() {
         const embedKey = ($('#horae-setting-vector-api-key').val() || settings.vectorApiKey || '').trim();
         const url = rerankUrl || embedUrl;
         const key = rerankKey || embedKey;
-        const models = await _fetchModelList(url, key);
+        const models = await _fetchModelList(url, key, 'rerank');
         if (!models.length) { showToast(t('toast.noModelsFetched'), 'warning'); return; }
-        const prev = settings.vectorRerankModel || '';
-        sel.innerHTML = '';
-        for (const m of models.sort()) {
-            const opt = document.createElement('option');
-            opt.value = m; opt.textContent = m;
-            if (m === prev) opt.selected = true;
-            sel.appendChild(opt);
-        }
-        if (prev && !models.includes(prev)) {
-            const opt = document.createElement('option');
-            opt.value = prev; opt.textContent = t('toast.modelManual', { name: prev });
-            opt.selected = true; sel.prepend(opt);
-        }
+        _populateModelSelect(sel, models, settings.vectorRerankModel || '');
         showToast(t('toast.fetchedModels', { n: models.length }), 'success');
     } catch (err) {
         showToast(t('toast.fetchModelsFailed', { error: err.message || err }), 'error');

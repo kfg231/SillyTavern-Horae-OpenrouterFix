@@ -1307,6 +1307,88 @@ body > .horae-port-bottom-bar {
     color: var(--horae-accent);
 }
 
+/* === 可搜索的模型选择框 === */
+.horae-model-combobox {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+#horae_drawer .horae-model-combobox-input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--horae-border);
+    border-radius: var(--horae-radius-sm);
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+
+#horae_drawer .horae-model-combobox-input:focus {
+    outline: none;
+    border-color: var(--horae-primary) !important;
+}
+
+.horae-model-combobox-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--horae-bg-secondary);
+    border: 1px solid var(--horae-border);
+    border-radius: var(--horae-radius-sm);
+    box-shadow: var(--horae-shadow);
+}
+
+.horae-model-combobox-list[hidden] {
+    display: none;
+}
+
+.horae-model-combobox-option,
+.horae-model-combobox-empty {
+    padding: 8px 10px;
+    color: var(--horae-text);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.horae-model-combobox-option {
+    cursor: pointer;
+}
+
+.horae-model-combobox-option:hover,
+.horae-model-combobox-option.active {
+    background: var(--horae-bg-hover);
+}
+
+.horae-model-combobox-option.active {
+    box-shadow: inset 3px 0 0 var(--horae-primary);
+}
+
+.horae-model-combobox-option[aria-selected="true"] {
+    font-weight: 600;
+}
+
+.horae-model-combobox-option.custom:not(:first-child) {
+    border-top: 1px solid var(--horae-border);
+}
+
+.horae-model-combobox-empty {
+    color: var(--horae-text-muted);
+}
+
+@media (pointer: coarse) {
+    .horae-model-combobox-option {
+        padding: 12px 10px;
+    }
+}
+
 /* === 设置页 === */
 .horae-settings-section {
     background: var(--horae-bg);

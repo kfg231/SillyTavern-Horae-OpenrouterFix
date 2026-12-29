@@ -1470,5 +1470,11 @@
         "customMoodPrompt": "감정 프롬프트",
         "customRpgPrompt": "RPG 프롬프트",
         "cardProfileMode": "카드 전환 시 동작"
+    },
+    "modelSelect": {
+        "placeholder": "모델 검색…",
+        "noMatch": "일치하는 모델이 없습니다",
+        "notFetched": "먼저 모델 목록을 가져오거나 모델 이름을 입력하세요",
+        "useCustom": "“{{name}}” 사용"
     }
 }

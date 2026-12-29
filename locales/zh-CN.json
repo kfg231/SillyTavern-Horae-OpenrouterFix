@@ -1467,5 +1467,11 @@
         "customMoodPrompt": "情绪追踪提示词",
         "customRpgPrompt": "RPG 提示词",
         "cardProfileMode": "切卡处理方式"
+    },
+    "modelSelect": {
+        "placeholder": "搜索模型…",
+        "noMatch": "没有匹配的模型",
+        "notFetched": "请先拉取模型列表，或直接输入模型名称",
+        "useCustom": "使用“{{name}}”"
     }
 }

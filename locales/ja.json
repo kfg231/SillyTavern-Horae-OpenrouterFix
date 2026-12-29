@@ -1475,5 +1475,11 @@
         "customMoodPrompt": "気分プロンプト",
         "customRpgPrompt": "RPG プロンプト",
         "cardProfileMode": "カード切替時の動作"
+    },
+    "modelSelect": {
+        "placeholder": "モデルを検索…",
+        "noMatch": "一致するモデルがありません",
+        "notFetched": "先にモデルリストを取得するか、モデル名を入力してください",
+        "useCustom": "「{{name}}」を使用"
     }
 }
