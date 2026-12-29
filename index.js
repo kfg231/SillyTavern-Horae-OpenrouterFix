@@ -21,7 +21,11 @@ import { initPromptDefaults, ensurePromptDefaults, ensurePresetPrompts, getPromp
 // 常量定义
 // ============================================
 const EXTENSION_NAME = 'horae';
-const EXTENSION_FOLDER = `third-party/SillyTavern-Horae`;
+// 从自身 URL 推导文件夹名，仓库改名后仍能正确加载模板与语言文件
+const EXTENSION_FOLDER = decodeURIComponent(
+    import.meta.url.match(/\/scripts\/extensions\/(third-party\/[^/?#]+)\//)?.[1]
+    ?? 'third-party/SillyTavern-Horae-OpenrouterFix'
+);
 const TEMPLATE_PATH = `${EXTENSION_FOLDER}/assets/templates`;
 const VERSION = '1.15.1';
 
